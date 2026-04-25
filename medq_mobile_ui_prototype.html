@@ -1,0 +1,609 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Serif+Display&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#1A6B5C;--primary-light:#E8F4F1;--primary-mid:#2D9E87;
+  --accent:#F4845F;--accent-light:#FEF0EB;
+  --warn:#F5A623;--warn-light:#FEF7E8;
+  --success:#27AE60;--success-light:#EAF7EF;
+  --text1:#0F1C1A;--text2:#4A5E5A;--text3:#8FA09C;
+  --bg:#F5F7F6;--card:#FFFFFF;--border:#E2EAE8;
+  --ff:'DM Sans',sans-serif;
+}
+body{font-family:var(--ff);background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:1.5rem 1rem;gap:1rem}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* device frame */
+.phone{
+  width:360px;height:720px;border-radius:40px;
+  background:var(--card);overflow:hidden;
+  border:2px solid #CBD8D5;position:relative;
+  box-shadow:0 8px 32px rgba(15,28,26,.12),0 2px 8px rgba(15,28,26,.08);
+  flex-shrink:0;
+}
+.screen{width:100%;height:100%;overflow:hidden;position:relative;display:flex;flex-direction:column}
+
+/* status bar */
+.sbar{height:40px;background:var(--primary);display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0}
+.sbar span{font-size:11px;color:#fff;font-weight:500;letter-spacing:.3px}
+
+/* content area */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.content::-webkit-scrollbar{display:none}
+
+/* bottom nav */
+.bnav{height:64px;border-top:1px solid var(--border);background:var(--card);display:flex;align-items:center;flex-shrink:0}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:8px 0;transition:color .2s}
+.bnav-item svg{width:22px;height:22px}
+.bnav-item span{font-size:10px;font-weight:500}
+.bnav-item.active{color:var(--primary)}
+.bnav-item:not(.active){color:var(--text3)}
+
+/* screens */
+.page{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .25s,transform .25s;background:var(--bg)}
+.page.hidden{opacity:0;pointer-events:none;transform:translateX(20px)}
+.page.active{opacity:1;pointer-events:all;transform:translateX(0)}
+
+/* header */
+.hdr{background:var(--primary);padding:20px 20px 28px;color:#fff;flex-shrink:0}
+.hdr-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.hdr-greeting{font-size:13px;opacity:.8}
+.hdr-name{font-size:20px;font-weight:600}
+.hdr-avatar{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;color:#fff}
+.search-bar{background:rgba(255,255,255,.15);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.2)}
+.search-bar input{background:none;border:none;outline:none;color:#fff;font-size:13px;width:100%;font-family:var(--ff)}
+.search-bar input::placeholder{color:rgba(255,255,255,.6)}
+
+/* scroll body */
+.scroll-body{flex:1;overflow-y:auto;padding:0 16px 80px;scrollbar-width:none}
+.scroll-body::-webkit-scrollbar{display:none}
+
+/* section header */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px}
+.sec-title{font-size:15px;font-weight:600;color:var(--text1)}
+.sec-link{font-size:12px;color:var(--primary);font-weight:500;cursor:pointer}
+
+/* upcoming card */
+.upcoming-card{background:var(--primary);border-radius:18px;padding:18px;color:#fff;margin-bottom:4px;cursor:pointer;transition:transform .15s}
+.upcoming-card:active{transform:scale(.98)}
+.uc-doc-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.uc-avatar{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px;color:#fff;flex-shrink:0}
+.uc-info{flex:1}
+.uc-name{font-size:15px;font-weight:600}
+.uc-spec{font-size:12px;opacity:.75}
+.uc-badge{background:rgba(255,255,255,.2);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:500}
+.uc-time-row{display:flex;gap:16px}
+.uc-detail{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.85}
+.uc-detail svg{width:14px;height:14px;opacity:.8}
+
+/* doctor card horizontal scroll */
+.doc-scroll{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin:0 -16px;padding-left:16px;padding-right:16px}
+.doc-scroll::-webkit-scrollbar{display:none}
+.doc-card{background:var(--card);border-radius:16px;padding:14px;min-width:140px;border:1px solid var(--border);cursor:pointer;flex-shrink:0;transition:box-shadow .15s}
+.doc-card:hover{box-shadow:0 4px 16px rgba(26,107,92,.12)}
+.dc-avatar{width:48px;height:48px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:18px;color:#fff}
+.dc-name{font-size:13px;font-weight:600;color:var(--text1);text-align:center}
+.dc-spec{font-size:11px;color:var(--text3);text-align:center;margin-bottom:6px}
+.dc-rating{display:flex;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--warn);font-weight:600}
+
+/* status list */
+.status-card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid var(--border);cursor:pointer;transition:box-shadow .15s}
+.status-card:hover{box-shadow:0 2px 12px rgba(26,107,92,.1)}
+.sc-row{display:flex;align-items:center;gap:12px}
+.sc-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sc-info{flex:1}
+.sc-name{font-size:14px;font-weight:600;color:var(--text1)}
+.sc-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.badge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px}
+.badge-menunggu{background:var(--warn-light);color:#B07A10}
+.badge-konfirmasi{background:var(--success-light);color:#1E7A45}
+.badge-selesai{background:#EEF0F0;color:var(--text3)}
+
+/* booking page */
+.bk-hdr{background:var(--primary);padding:20px;color:#fff;display:flex;align-items:center;gap:14px;flex-shrink:0}
+.bk-back{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.bk-back svg{width:16px;height:16px}
+.bk-title{font-size:17px;font-weight:600}
+.bk-body{flex:1;overflow-y:auto;padding:16px;scrollbar-width:none}
+.bk-body::-webkit-scrollbar{display:none}
+.doc-profile{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px;border:1px solid var(--border);display:flex;align-items:center;gap:14px}
+.dp-avatar{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;color:#fff;flex-shrink:0}
+.dp-name{font-size:16px;font-weight:600;color:var(--text1)}
+.dp-spec{font-size:13px;color:var(--text2);margin-bottom:4px}
+.dp-meta{font-size:11px;color:var(--text3)}
+.cal-label{font-size:14px;font-weight:600;color:var(--text1);margin-bottom:10px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px}
+.cal-day-name{font-size:10px;color:var(--text3);text-align:center;font-weight:500;padding:4px 0}
+.cal-day{width:100%;aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text1);cursor:pointer;border:1px solid transparent;transition:all .15s}
+.cal-day.today{border-color:var(--primary);color:var(--primary);font-weight:600}
+.cal-day.selected{background:var(--primary);color:#fff;font-weight:600}
+.cal-day.disabled{color:var(--border);cursor:default}
+.time-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.ts-slot{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center;font-size:12px;color:var(--text2);cursor:pointer;transition:all .15s;font-weight:500}
+.ts-slot.selected{background:var(--primary);border-color:var(--primary);color:#fff}
+.ts-slot.busy{background:#F5F5F5;color:var(--border);cursor:default;text-decoration:line-through}
+.btn-primary{width:100%;background:var(--primary);color:#fff;border:none;border-radius:16px;padding:16px;font-size:15px;font-weight:600;font-family:var(--ff);cursor:pointer;transition:background .15s}
+.btn-primary:hover{background:var(--primary-mid)}
+
+/* profile page */
+.profile-hdr{background:var(--primary);padding:20px 20px 40px;color:#fff;text-align:center}
+.profile-avatar{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.25);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#fff}
+.profile-name{font-size:18px;font-weight:600}
+.profile-email{font-size:12px;opacity:.75;margin-top:3px}
+.menu-card{background:var(--card);border-radius:16px;margin:0 0 12px;border:1px solid var(--border);overflow:hidden}
+.menu-item{display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer;transition:background .15s;border-bottom:1px solid var(--border)}
+.menu-item:last-child{border-bottom:none}
+.menu-item:hover{background:var(--bg)}
+.mi-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mi-icon svg{width:18px;height:18px}
+.mi-label{flex:1;font-size:14px;font-weight:500;color:var(--text1)}
+.mi-arrow{color:var(--text3)}
+.mi-arrow svg{width:16px;height:16px}
+
+/* chips */
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--text2);white-space:nowrap;cursor:pointer;font-weight:500;transition:all .15s;flex-shrink:0}
+.chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+
+/* nav selector */
+.nav-row{display:flex;gap:1px;padding:0 16px;background:var(--bg);flex-shrink:0}
+</style>
+
+<h2 class="sr-only">Prototipe UI Mobile Aplikasi MedQ — Reservasi Layanan Kesehatan</h2>
+
+<div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;justify-content:center;width:100%;padding:0.5rem 0">
+
+<!-- Screen labels row -->
+<div style="display:flex;gap:24px;flex-wrap:wrap;justify-content:center;width:100%;margin-bottom:-12px">
+  <div style="width:360px;text-align:center;font-size:11px;font-weight:600;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase">Beranda</div>
+  <div style="width:360px;text-align:center;font-size:11px;font-weight:600;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase">Buat Reservasi</div>
+  <div style="width:360px;text-align:center;font-size:11px;font-weight:600;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase">Status & Riwayat</div>
+</div>
+
+<!-- ===== PHONE 1: HOME ===== -->
+<div class="phone">
+<div class="screen">
+  <div class="sbar">
+    <span>9:41</span>
+    <span style="display:flex;gap:6px;align-items:center">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+    </span>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+    <div class="hdr">
+      <div class="hdr-row">
+        <div>
+          <div class="hdr-greeting">Selamat pagi, 👋</div>
+          <div class="hdr-name">Rizki Pratama</div>
+        </div>
+        <div class="hdr-avatar">RP</div>
+      </div>
+      <div class="search-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input placeholder="Cari dokter, spesialis..."/>
+      </div>
+    </div>
+
+    <div class="scroll-body">
+      <!-- Chips -->
+      <div style="padding:14px 0 2px">
+        <div class="chips">
+          <div class="chip active">Semua</div>
+          <div class="chip">Umum</div>
+          <div class="chip">Spesialis</div>
+          <div class="chip">Gigi</div>
+          <div class="chip">Anak</div>
+          <div class="chip">Kandungan</div>
+        </div>
+      </div>
+
+      <!-- Upcoming -->
+      <div class="sec-hdr">
+        <div class="sec-title">Jadwal Mendatang</div>
+        <div class="sec-link">Lihat semua</div>
+      </div>
+      <div class="upcoming-card">
+        <div class="uc-doc-row">
+          <div class="uc-avatar">DA</div>
+          <div class="uc-info">
+            <div class="uc-name">Dr. Dian Andini</div>
+            <div class="uc-spec">Dokter Umum</div>
+          </div>
+          <div class="uc-badge">Terkonfirmasi</div>
+        </div>
+        <div class="uc-time-row">
+          <div class="uc-detail">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            Sabtu, 26 Apr 2026
+          </div>
+          <div class="uc-detail">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            09:00 WIB
+          </div>
+        </div>
+      </div>
+
+      <!-- Rekomendasi Dokter -->
+      <div class="sec-hdr">
+        <div class="sec-title">Dokter Terdekat</div>
+        <div class="sec-link">Lihat semua</div>
+      </div>
+      <div class="doc-scroll">
+        <div class="doc-card">
+          <div class="dc-avatar" style="background:#1A6B5C">SR</div>
+          <div class="dc-name">Dr. Surya R.</div>
+          <div class="dc-spec">Penyakit Dalam</div>
+          <div class="dc-rating">★ 4.9 <span style="color:var(--text3);font-weight:400">(128)</span></div>
+        </div>
+        <div class="doc-card">
+          <div class="dc-avatar" style="background:#F4845F">FN</div>
+          <div class="dc-name">Dr. Fitri N.</div>
+          <div class="dc-spec">Dokter Anak</div>
+          <div class="dc-rating">★ 4.8 <span style="color:var(--text3);font-weight:400">(97)</span></div>
+        </div>
+        <div class="doc-card">
+          <div class="dc-avatar" style="background:#5B6ABF">BW</div>
+          <div class="dc-name">Dr. Bayu W.</div>
+          <div class="dc-spec">Gigi & Mulut</div>
+          <div class="dc-rating">★ 4.7 <span style="color:var(--text3);font-weight:400">(84)</span></div>
+        </div>
+        <div class="doc-card">
+          <div class="dc-avatar" style="background:#C75B8A">MA</div>
+          <div class="dc-name">Dr. Mira A.</div>
+          <div class="dc-spec">Kandungan</div>
+          <div class="dc-rating">★ 4.9 <span style="color:var(--text3);font-weight:400">(156)</span></div>
+        </div>
+      </div>
+
+      <!-- Promo -->
+      <div class="sec-hdr"><div class="sec-title">Layanan Populer</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px">
+        <div style="background:var(--primary-light);border-radius:14px;padding:14px;border:1px solid #C2DED8;cursor:pointer">
+          <div style="font-size:22px;margin-bottom:6px">🩺</div>
+          <div style="font-size:13px;font-weight:600;color:var(--primary)">Konsultasi Umum</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:3px">Tersedia hari ini</div>
+        </div>
+        <div style="background:#FEF0EB;border-radius:14px;padding:14px;border:1px solid #F5C4B0;cursor:pointer">
+          <div style="font-size:22px;margin-bottom:6px">🦷</div>
+          <div style="font-size:13px;font-weight:600;color:#C05A30">Perawatan Gigi</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:3px">6 dokter tersedia</div>
+        </div>
+        <div style="background:#FEF7E8;border-radius:14px;padding:14px;border:1px solid #F5DCA0;cursor:pointer">
+          <div style="font-size:22px;margin-bottom:6px">👶</div>
+          <div style="font-size:13px;font-weight:600;color:#8A6010">Dokter Anak</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:3px">4 dokter tersedia</div>
+        </div>
+        <div style="background:#EEF0FF;border-radius:14px;padding:14px;border:1px solid #C8CCEE;cursor:pointer">
+          <div style="font-size:22px;margin-bottom:6px">🫁</div>
+          <div style="font-size:13px;font-weight:600;color:#3B4490">Paru & Pernapasan</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:3px">3 dokter tersedia</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bnav">
+    <div class="bnav-item active">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span>Beranda</span>
+    </div>
+    <div class="bnav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Reservasi</span>
+    </div>
+    <div class="bnav-item" style="position:relative">
+      <div style="position:absolute;top:4px;width:44px;height:44px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(26,107,92,.35)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      </div>
+      <span style="margin-top:28px;color:var(--primary);font-size:10px;font-weight:600">Buat</span>
+    </div>
+    <div class="bnav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>Riwayat</span>
+    </div>
+    <div class="bnav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profil</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===== PHONE 2: BOOKING ===== -->
+<div class="phone">
+<div class="screen">
+  <div class="sbar">
+    <span>9:41</span>
+    <span style="display:flex;gap:6px;align-items:center">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+    </span>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+    <div class="bk-hdr">
+      <div class="bk-back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+      </div>
+      <div class="bk-title">Buat Reservasi</div>
+    </div>
+
+    <div class="bk-body">
+      <!-- Doctor profile -->
+      <div class="doc-profile">
+        <div class="dp-avatar" style="background:#1A6B5C">SR</div>
+        <div>
+          <div class="dp-name">Dr. Surya Ramadhan</div>
+          <div class="dp-spec">Spesialis Penyakit Dalam</div>
+          <div class="dp-meta">RS Medika Utama • Rating 4.9 ★</div>
+        </div>
+      </div>
+
+      <!-- Calendar -->
+      <div style="background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px;border:1px solid var(--border)">
+        <div class="cal-label">Pilih Tanggal</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <span style="font-size:13px;font-weight:600;color:var(--text1)">April 2026</span>
+          <div style="display:flex;gap:8px">
+            <div style="width:28px;height:28px;border-radius:8px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            </div>
+            <div style="width:28px;height:28px;border-radius:8px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-day-name">Min</div><div class="cal-day-name">Sen</div><div class="cal-day-name">Sel</div><div class="cal-day-name">Rab</div><div class="cal-day-name">Kam</div><div class="cal-day-name">Jum</div><div class="cal-day-name">Sab</div>
+          <div class="cal-day disabled">-</div><div class="cal-day disabled">-</div><div class="cal-day">1</div><div class="cal-day">2</div><div class="cal-day">3</div><div class="cal-day">4</div><div class="cal-day">5</div>
+          <div class="cal-day">6</div><div class="cal-day">7</div><div class="cal-day">8</div><div class="cal-day">9</div><div class="cal-day">10</div><div class="cal-day">11</div><div class="cal-day">12</div>
+          <div class="cal-day">13</div><div class="cal-day">14</div><div class="cal-day">15</div><div class="cal-day">16</div><div class="cal-day">17</div><div class="cal-day">18</div><div class="cal-day">19</div>
+          <div class="cal-day">20</div><div class="cal-day">21</div><div class="cal-day">22</div><div class="cal-day">23</div><div class="cal-day">24</div><div class="cal-day today">25</div><div class="cal-day selected">26</div>
+          <div class="cal-day">27</div><div class="cal-day">28</div><div class="cal-day">29</div><div class="cal-day">30</div>
+        </div>
+      </div>
+
+      <!-- Time slots -->
+      <div style="background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px;border:1px solid var(--border)">
+        <div class="cal-label" style="margin-bottom:10px">Pilih Jam</div>
+        <div class="time-slots">
+          <div class="ts-slot busy">07:00</div>
+          <div class="ts-slot">08:00</div>
+          <div class="ts-slot selected">09:00</div>
+          <div class="ts-slot">10:00</div>
+          <div class="ts-slot">11:00</div>
+          <div class="ts-slot busy">13:00</div>
+          <div class="ts-slot">14:00</div>
+          <div class="ts-slot">15:00</div>
+          <div class="ts-slot busy">16:00</div>
+        </div>
+        <div style="display:flex;gap:14px;font-size:11px;color:var(--text3)">
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:3px;background:var(--primary);display:inline-block"></span>Dipilih</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:3px;background:#F5F5F5;border:1px solid var(--border);display:inline-block"></span>Penuh</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:3px;background:var(--card);border:1px solid var(--border);display:inline-block"></span>Tersedia</span>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div style="background:var(--primary-light);border-radius:14px;padding:14px;margin-bottom:16px;border:1px solid #C2DED8">
+        <div style="font-size:12px;font-weight:600;color:var(--primary);margin-bottom:10px">Ringkasan Reservasi</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text2)">Dokter</span><span style="color:var(--text1);font-weight:500">Dr. Surya Ramadhan</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text2)">Tanggal</span><span style="color:var(--text1);font-weight:500">Sabtu, 26 Apr 2026</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text2)">Jam</span><span style="color:var(--text1);font-weight:500">09:00 WIB</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text2)">Lokasi</span><span style="color:var(--text1);font-weight:500">RS Medika Utama</span></div>
+        </div>
+      </div>
+
+      <button class="btn-primary">Konfirmasi Reservasi</button>
+      <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:10px;padding-bottom:12px">Anda dapat membatalkan hingga 2 jam sebelum jadwal</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===== PHONE 3: STATUS & HISTORY ===== -->
+<div class="phone">
+<div class="screen">
+  <div class="sbar">
+    <span>9:41</span>
+    <span style="display:flex;gap:6px;align-items:center">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+    </span>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+    <div class="hdr" style="padding-bottom:20px">
+      <div class="hdr-row" style="margin-bottom:0">
+        <div>
+          <div class="hdr-greeting">Pantau semua</div>
+          <div class="hdr-name">Reservasi Saya</div>
+        </div>
+        <div style="width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab nav -->
+    <div style="background:var(--card);border-bottom:1px solid var(--border);display:flex;flex-shrink:0" id="tab-nav">
+      <div onclick="switchTab('aktif')" id="tab-aktif" style="flex:1;padding:12px;text-align:center;font-size:13px;font-weight:600;color:var(--primary);border-bottom:2px solid var(--primary);cursor:pointer">Aktif</div>
+      <div onclick="switchTab('riwayat')" id="tab-riwayat" style="flex:1;padding:12px;text-align:center;font-size:13px;font-weight:500;color:var(--text3);border-bottom:2px solid transparent;cursor:pointer">Riwayat</div>
+    </div>
+
+    <div class="scroll-body" id="tab-content-aktif">
+      <!-- Status indicator -->
+      <div style="background:var(--warn-light);border-radius:12px;padding:12px 14px;margin:14px 0;border:1px solid #F5D88A;display:flex;align-items:center;gap:10px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B07A10" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:#8A5C08">1 reservasi menunggu konfirmasi</div>
+          <div style="font-size:11px;color:#B07A10">Admin akan segera merespons</div>
+        </div>
+      </div>
+
+      <!-- Cards aktif -->
+      <div class="status-card">
+        <div class="sc-row">
+          <div class="sc-icon" style="background:var(--warn-light)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B07A10" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="sc-info">
+            <div class="sc-name">Dr. Lia Kusuma</div>
+            <div class="sc-sub">Dokter Anak • Rab, 30 Apr • 10:00</div>
+          </div>
+          <span class="badge badge-menunggu">Menunggu</span>
+        </div>
+        <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;display:flex;gap:8px">
+          <button style="flex:1;background:none;border:1px solid var(--border);border-radius:10px;padding:8px;font-size:12px;font-weight:500;color:var(--text2);font-family:var(--ff);cursor:pointer">Batalkan</button>
+          <button style="flex:2;background:var(--primary);border:none;border-radius:10px;padding:8px;font-size:12px;font-weight:600;color:#fff;font-family:var(--ff);cursor:pointer">Ubah Jadwal</button>
+        </div>
+      </div>
+
+      <div class="status-card">
+        <div class="sc-row">
+          <div class="sc-icon" style="background:var(--success-light)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E7A45" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="sc-info">
+            <div class="sc-name">Dr. Dian Andini</div>
+            <div class="sc-sub">Dokter Umum • Sab, 26 Apr • 09:00</div>
+          </div>
+          <span class="badge badge-konfirmasi">Terkonfirmasi</span>
+        </div>
+        <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;display:flex;gap:8px">
+          <button style="flex:1;background:none;border:1px solid var(--border);border-radius:10px;padding:8px;font-size:12px;font-weight:500;color:var(--text2);font-family:var(--ff);cursor:pointer">Batalkan</button>
+          <button style="flex:2;background:var(--primary-light);border:1px solid var(--primary);border-radius:10px;padding:8px;font-size:12px;font-weight:600;color:var(--primary);font-family:var(--ff);cursor:pointer">Detail</button>
+        </div>
+      </div>
+
+      <div style="margin-top:4px;margin-bottom:2px">
+        <div class="sec-title" style="padding:4px 0 10px">Segera Pesan Lagi</div>
+        <div class="doc-scroll" style="margin:0 -16px;padding:0 16px 4px">
+          <div class="doc-card">
+            <div class="dc-avatar" style="background:#5B6ABF">BW</div>
+            <div class="dc-name">Dr. Bayu W.</div>
+            <div class="dc-spec">Gigi & Mulut</div>
+            <div class="dc-rating">★ 4.7</div>
+          </div>
+          <div class="doc-card">
+            <div class="dc-avatar" style="background:#C75B8A">MA</div>
+            <div class="dc-name">Dr. Mira A.</div>
+            <div class="dc-spec">Kandungan</div>
+            <div class="dc-rating">★ 4.9</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab riwayat (hidden by default) -->
+    <div class="scroll-body" id="tab-content-riwayat" style="display:none">
+      <div style="padding-top:14px">
+        <div class="status-card">
+          <div class="sc-row">
+            <div class="sc-icon" style="background:#EEF0F0">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="sc-info">
+              <div class="sc-name">Dr. Surya Ramadhan</div>
+              <div class="sc-sub">Penyakit Dalam • 10 Apr • 14:00</div>
+            </div>
+            <span class="badge badge-selesai">Selesai</span>
+          </div>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+            <button style="width:100%;background:var(--primary-light);border:none;border-radius:10px;padding:9px;font-size:12px;font-weight:600;color:var(--primary);font-family:var(--ff);cursor:pointer">Pesan Ulang</button>
+          </div>
+        </div>
+        <div class="status-card">
+          <div class="sc-row">
+            <div class="sc-icon" style="background:#EEF0F0">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="sc-info">
+              <div class="sc-name">Dr. Fitri Nadia</div>
+              <div class="sc-sub">Dokter Anak • 28 Mar • 09:00</div>
+            </div>
+            <span class="badge badge-selesai">Selesai</span>
+          </div>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+            <button style="width:100%;background:var(--primary-light);border:none;border-radius:10px;padding:9px;font-size:12px;font-weight:600;color:var(--primary);font-family:var(--ff);cursor:pointer">Pesan Ulang</button>
+          </div>
+        </div>
+        <div class="status-card">
+          <div class="sc-row">
+            <div class="sc-icon" style="background:#FEECEA">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C0392B" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </div>
+            <div class="sc-info">
+              <div class="sc-name">Dr. Bayu Wibowo</div>
+              <div class="sc-sub">Gigi & Mulut • 15 Mar • 11:00</div>
+            </div>
+            <span class="badge" style="background:#FEECEA;color:#C0392B">Dibatalkan</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bnav">
+    <div class="bnav-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span>Beranda</span>
+    </div>
+    <div class="bnav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Reservasi</span>
+    </div>
+    <div class="bnav-item" style="position:relative">
+      <div style="position:absolute;top:4px;width:44px;height:44px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(26,107,92,.35)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      </div>
+      <span style="margin-top:28px;color:var(--primary);font-size:10px;font-weight:600">Buat</span>
+    </div>
+    <div class="bnav-item active" style="color:var(--primary)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>Riwayat</span>
+    </div>
+    <div class="bnav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profil</span>
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+
+<script>
+function switchTab(t){
+  document.getElementById('tab-aktif').style.color = t==='aktif'?'var(--primary)':'var(--text3)';
+  document.getElementById('tab-aktif').style.borderBottomColor = t==='aktif'?'var(--primary)':'transparent';
+  document.getElementById('tab-aktif').style.fontWeight = t==='aktif'?'600':'500';
+  document.getElementById('tab-riwayat').style.color = t==='riwayat'?'var(--primary)':'var(--text3)';
+  document.getElementById('tab-riwayat').style.borderBottomColor = t==='riwayat'?'var(--primary)':'transparent';
+  document.getElementById('tab-riwayat').style.fontWeight = t==='riwayat'?'600':'500';
+  document.getElementById('tab-content-aktif').style.display = t==='aktif'?'block':'none';
+  document.getElementById('tab-content-riwayat').style.display = t==='riwayat'?'block':'none';
+}
+document.querySelectorAll('.cal-day:not(.disabled)').forEach(d=>{
+  d.addEventListener('click',function(){
+    document.querySelectorAll('.cal-day').forEach(x=>x.classList.remove('selected'));
+    this.classList.add('selected');
+  });
+});
+document.querySelectorAll('.ts-slot:not(.busy)').forEach(s=>{
+  s.addEventListener('click',function(){
+    document.querySelectorAll('.ts-slot').forEach(x=>x.classList.remove('selected'));
+    this.classList.add('selected');
+  });
+});
+document.querySelectorAll('.chip').forEach(c=>{
+  c.addEventListener('click',function(){
+    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
